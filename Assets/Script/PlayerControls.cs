@@ -46,11 +46,15 @@ public class PlayerControls : MonoBehaviour
         if(frameOn % 500 == 0 && hp < 100) { ++hp; tmPro.text = "Hp - " + hp + "/100"; }
         if (holding && touchGround) {
             rb.linearVelocity = new Vector2(0, rb.linearVelocity.y);
+            if (Input.GetAxisRaw("Horizontal") != 0) {
+                facing = (int)Input.GetAxisRaw("Horizontal");
+                transform.localScale = new Vector2(0.8f * facing, 0.8f);
+            }
         } else if (touchGround) {
             rb.linearVelocity = new Vector2(speed*Input.GetAxisRaw("Horizontal"), rb.linearVelocity.y);
             if(Input.GetAxisRaw("Horizontal") != 0) {
                 facing = (int)Input.GetAxisRaw("Horizontal");
-                if(facing!=0) transform.localScale = new Vector2(0.8f * facing, 0.8f); 
+                transform.localScale = new Vector2(0.8f * facing, 0.8f);
             }
         } else if(!holding && jumped) {
             rb.linearVelocity = new Vector2(speed * facing * Mathf.Max(Mathf.Min(0.7f, timeHolding), 0.2f), rb.linearVelocity.y);
@@ -72,6 +76,14 @@ public class PlayerControls : MonoBehaviour
         }
     }
 
+    void KYS()
+    {
+        hp = 0;
+        transform.position = oriPos;
+        StartCoroutine(dmg(0f, 2f, 2f, -5f));
+        StartCoroutine(heal());
+    }
+
     private void OnTriggerEnter2D(Collider2D collision) {
         if(collision.CompareTag("Spikes")) {
             hp -= Random.Range(9,14);
@@ -86,10 +98,7 @@ public class PlayerControls : MonoBehaviour
             } 
         }
         if (collision.CompareTag("Death")) {
-            hp  = 0;
-            transform.position = oriPos;
-            StartCoroutine(dmg(0f, 2f, 2f, -5f));
-            StartCoroutine(heal());
+            KYS();
         }
     }
     public void SetGamma(float gammaValue) {
@@ -128,8 +137,8 @@ public class PlayerControls : MonoBehaviour
 
     void Update() {
         touchGround = Physics2D.Raycast(transform.position, Vector2.down, 0.501f, 1 << 0) |
-            Physics2D.Raycast(transform.position + new Vector3(0.399f, 0, 0), Vector2.down, 0.501f, 1 << 0) |
-            Physics2D.Raycast(transform.position + new Vector3(-0.399f, 0, 0), Vector2.down, 0.501f, 1 << 0);
+            Physics2D.Raycast(transform.position + new Vector3(0.368f, 0, 0), Vector2.down, 0.501f, 1 << 0) |
+            Physics2D.Raycast(transform.position + new Vector3(-0.368f, 0, 0), Vector2.down, 0.501f, 1 << 0);
         if (Input.GetKeyDown(KeyCode.Space)) {
             timeHolding = 0;
             holding = true;
@@ -142,5 +151,6 @@ public class PlayerControls : MonoBehaviour
             rb.AddForce(jumpForce * Mathf.Max(Mathf.Min(1f, timeHolding), 0.2f) *
             Vector2.up, ForceMode2D.Impulse);
         }
+        if (transform.position.y < -10000f) KYS();
     }
 }
